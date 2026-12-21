@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Serve With Heart — Simulasi Kasir Point Coffee</title>
+  <style>
+    :root {
+      --pc-green: #006241;
+      --pc-green-dark: #00472f;
+      --pc-green-light: #1e9e6a;
+      --pc-mint: #d4f3e5;
+      --pc-cream: #faf6f0;
+      --pc-latte: #c69c6d;
+      --pc-gold: #f5b041;
+      --pc-ink: #162620;
+      --pc-muted: #52665e;
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --shadow-soft: 0 12px 32px rgba(0, 62, 41, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #e8f3ee;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(0, 168, 107, 0.22) 0px, transparent 50%),
+        radial-gradient(at 90% 15%, rgba(245, 176, 65, 0.22) 0px, transparent 50%),
+        radial-gradient(at 80% 85%, rgba(0, 98, 65, 0.24) 0px, transparent 55%),
+        radial-gradient(at 15% 85%, rgba(198, 156, 109, 0.25) 0px, transparent 50%),
+        repeating-linear-gradient(45deg, rgba(0, 98, 65, 0.03) 0px, rgba(0, 98, 65, 0.03) 10px, transparent 10px, transparent 20px);
+      color: var(--pc-ink);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 36px;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+      padding: 22px;
+    }
+
+    /* Top Brand Bar */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, var(--pc-green-dark), var(--pc-green));
+      color: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0, 71, 47, 0.25);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--pc-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .audio-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .audio-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Gateway & Briefing */
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pc-mint);
+      color: var(--pc-green-dark);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--pc-green-dark);
+      line-height: 1.28;
+      margin-bottom: 12px;
+    }
+
+    .hook-box {
+      background: linear-gradient(135deg, #fff9ec, #fef2d6);
+      border-left: 4px solid var(--pc-gold);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #4a3511;
+    }
+
+    .hook-box strong {
+      color: #8a5600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 19.5px;
+      }
+      .glass-card {
+        padding: 16px;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pc-green-dark);
+    }
+
+    .input-group input {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #c5dcd2;
+      background: rgba(255, 255, 255, 0.96);
+      font-size: 14.5px;
+      color: var(--pc-ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--pc-green);
+      box-shadow: 0 0 0 3px rgba(0, 98, 65, 0.14);
+    }
+
+    .error-msg {
+      color: #c0392b;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .briefing-panel {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #d5e8df;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .briefing-panel h3 {
+      font-size: 15px;
+      color: var(--pc-green-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .briefing-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--pc-ink);
+      margin-bottom: 14px;
+    }
+
+    .briefing-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .briefing-list li span.bullet-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--pc-green), var(--pc-green-light));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 98, 65, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 98, 65, 0.34);
+    }
+
+    .secondary-btn {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--pc-green);
+      background: #fff;
+      color: var(--pc-green-dark);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: var(--pc-mint);
+    }
+
+    /* HUD */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .hud-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .hud-grid .hud-box:last-child {
+        grid-column: span 2;
+      }
+    }
+
+    .hud-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #d5e8df;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--pc-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .hud-value {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--pc-green-dark);
+    }
+
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--pc-green-dark);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: #d6e9e0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pc-green), var(--pc-green-light), var(--pc-gold));
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    /* =========================================================================
+       CASHIER COUNTER SIMULATION STAGE
+       ========================================================================= */
+    .counter-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid #b8d8ca;
+      background: linear-gradient(180deg, #f3ebe0 0%, #e6d7c3 58%, #6d4c3d 58%, #523629 100%);
+      margin-bottom: 14px;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .stage-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: rgba(0, 71, 47, 0.92);
+      color: #fff;
+    }
+
+    .stage-topic {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .stage-bloom {
+      background: var(--pc-gold);
+      color: #3d2600;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .stage-arena {
+      position: relative;
+      min-height: 250px;
+      padding: 14px 14px 0 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .menu-board {
+      align-self: center;
+      background: #1d2b24;
+      color: #f8f5ee;
+      border: 2.5px solid #c69c6d;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+      z-index: 2;
+    }
+
+    .menu-board span.thumb-tag {
+      background: var(--pc-gold);
+      color: #3a2300;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .store-condition-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid #c5ddd2;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--pc-green-dark);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+      z-index: 2;
+    }
+
+    .store-cond-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f8f5;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid #d4e8df;
+    }
+
+    .store-cond-item.alert-busy {
+      background: #fff6e5;
+      border-color: #f3c677;
+      color: #8a5300;
+    }
+
+    .actor-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      z-index: 3;
+    }
+
+    @media (max-width: 620px) {
+      .actor-row {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .barista-wrap {
+        display: none !important;
+      }
+    }
+
+    .character-wrap {
+      width: 112px;
+      height: 130px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: customerArrive 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .barista-wrap {
+      width: 112px;
+      height: 130px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .barista-gaze-tag {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      background: #006241;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      border: 1px solid #a7e3c9;
+      animation: gazeScan 2.8s ease-in-out infinite;
+    }
+
+    @keyframes gazeScan {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    @keyframes customerArrive {
+      0% {
+        opacity: 0;
+        transform: translateX(-42px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    .talking-mouth {
+      transform-origin: center;
+      animation: talkPulse 0.42s ease-in-out infinite alternate;
+    }
+
+    @keyframes talkPulse {
+      0% { transform: scaleY(0.45); }
+      100% { transform: scaleY(1.25); }
+    }
+
+    .sparkle-pop {
+      animation: sparkleFloat 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes sparkleFloat {
+      0% { transform: translateY(0px) scale(0.92); opacity: 0.75; }
+      100% { transform: translateY(-4px) scale(1.12); opacity: 1; }
+    }
+
+    .speech-card {
+      flex: 1;
+      background: #ffffff;
+      border: 2px solid var(--pc-green);
+      border-radius: 18px;
+      padding: 12px 15px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      position: relative;
+      margin-bottom: 10px;
+      max-width: 540px;
+    }
+
+    .speech-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--pc-green-dark);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .speech-text {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--pc-ink);
+    }
+
+    .counter-desk {
+      position: relative;
+      background: linear-gradient(180deg, #006241 0%, #00472f 100%);
+      border-top: 5px solid #d4a373;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #fff;
+      z-index: 4;
+    }
+
+    .desk-prop {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .case-context {
+      background: #f5faf7;
+      border: 1px solid #cce3d8;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--pc-muted);
+      margin-bottom: 12px;
+    }
+
+    .prompt-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pc-green-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Standardized Length Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 74px;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid #cde0d7;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--pc-ink);
+      font-size: 13.8px;
+      line-height: 1.48;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--pc-green);
+      background: #f1faf5;
+      transform: translateX(3px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--pc-mint);
+      color: var(--pc-green-dark);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected-neutral {
+      border-color: var(--pc-green);
+      background: #e6f5ee;
+      box-shadow: 0 4px 12px rgba(0, 98, 65, 0.14);
+    }
+
+    .option-btn.selected-neutral .option-key {
+      background: var(--pc-green);
+      color: #fff;
+    }
+
+    .reaction-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: #f0f8f4;
+      border: 1.5px solid #9fd1bc;
+      color: var(--pc-green-dark);
+      font-size: 13.5px;
+      line-height: 1.48;
+    }
+
+    /* Badges Bar */
+    .badges-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 540px) {
+      .badges-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .badge-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid #d5e8df;
+      background: rgba(255, 255, 255, 0.72);
+      opacity: 0.55;
+      transition: all 0.3s ease;
+    }
+
+    .badge-item.unlocked {
+      opacity: 1;
+      background: linear-gradient(135deg, #fffdf5, #fff3cf);
+      border-color: var(--pc-gold);
+      box-shadow: 0 4px 12px rgba(245, 176, 65, 0.22);
+    }
+
+    .badge-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .badge-info-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--pc-ink);
+    }
+
+    .badge-info-desc {
+      font-size: 11px;
+      color: var(--pc-muted);
+    }
+
+    /* Debrief & Final SOP Sequence Conclusion */
+    .result-hero {
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f0f9f5, #e1f3eb);
+      border: 1.5px solid #bfe0d1;
+      margin-bottom: 16px;
+    }
+
+    .result-score-big {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--pc-green-dark);
+      margin: 6px 0;
+    }
+
+    .reinforcement-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .reinforcement-pass {
+      background: #eafaf1;
+      border-left: 5px solid #1e8449;
+      color: #145a32;
+    }
+
+    .reinforcement-retry {
+      background: #fef5e7;
+      border-left: 5px solid #d68910;
+      color: #7e5109;
+    }
+
+    .sop-conclusion-box {
+      background: #ffffff;
+      border: 1.5px solid #bfe0d1;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .sop-conclusion-box h3 {
+      font-size: 15.5px;
+      color: var(--pc-green-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sop-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sop-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #f5faf7;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .sop-step-num {
+      background: var(--pc-green);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .review-item {
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid #d5e8df;
+      background: #fff;
+      margin-bottom: 10px;
+      font-size: 13.2px;
+      line-height: 1.48;
+    }
+
+    .review-status {
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--pc-green-dark);
+      opacity: 0.85;
+      margin-top: 8px;
+    }
+  
+/* === Booth v10 === */
+.stage-arena{display:block;padding:0 0 12px;min-height:0;background:#f4e7d3}
+.booth{position:relative;width:100%;max-width:660px;margin:auto;aspect-ratio:400/320;overflow:hidden}
+.booth>svg,.booth .lyr{position:absolute;inset:0;width:100%;height:100%}
+.booth .barista-wrap{display:block!important;position:absolute;left:56%;bottom:21.25%;width:24%;height:auto;z-index:1}
+.booth .lyr{z-index:2;pointer-events:none}
+.booth .character-wrap{position:absolute;left:8%;bottom:0;width:28%;height:auto;z-index:3;}
+.booth .character-wrap.arrive{animation:walkIn 1.1s ease-out}
+.booth .person{display:block;width:100%;height:auto;overflow:visible}
+.stage-arena .speech-card{margin:10px auto;max-width:620px;width:calc(100% - 24px);animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+.speech-card::before{content:"";position:absolute;top:-9px;left:18%;width:14px;height:14px;background:#fff;border-left:2px solid var(--pc-green);border-top:2px solid var(--pc-green);transform:rotate(45deg)}
+.stage-arena .store-condition-bar{margin:0 12px}
+.breathe{animation:breathe 3.2s ease-in-out infinite;transform-origin:60px 150px}
+.head{animation:sway 5s ease-in-out infinite;transform-origin:60px 80px}
+.face circle,.face ellipse:not(.talking-mouth):not([opacity]){transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.talking-mouth{transform-box:fill-box}
+.wipe{animation:wipe 1.8s ease-in-out infinite}
+.wave{animation:wave .5s ease-in-out 5 alternate;transform-origin:93px 108px}
+.steam{animation:steam 2.4s ease-out infinite;opacity:0}
+.lamp{animation:glow 3s ease-in-out infinite alternate}
+.served{opacity:0}
+.booth.serve .served{animation:serve 1.2s .2s cubic-bezier(.2,.9,.3,1) forwards}
+.heart,.meh{opacity:0}
+.booth.meh-on .meh{animation:pop .4s ease-out forwards}
+.booth.happy .heart{animation:rise 1.8s ease-out 2}
+@keyframes walkIn{0%{transform:translate(-110%,0)}20%{transform:translate(-80%,-5px)}40%{transform:translate(-55%,0)}60%{transform:translate(-32%,-5px)}80%{transform:translate(-12%,0)}90%{transform:translate(-4%,-3px)}100%{transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.95)}}
+@keyframes breathe{50%{transform:scaleY(1.018)}}
+@keyframes sway{30%{transform:rotate(2deg)}70%{transform:rotate(-2deg)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes wipe{50%{transform:translate(-9px,-2px)}}
+@keyframes wave{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}35%{opacity:.8}100%{opacity:0;transform:translate(5px,-22px)}}
+@keyframes glow{from{opacity:.18}to{opacity:.38}}
+@keyframes serve{0%{opacity:0;transform:translateX(125px)}15%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+@media(prefers-reduced-motion:reduce){.booth *,.speech-card{animation:none!important}.booth.serve .served,.booth.meh-on .meh{opacity:1}}
+.stage-arena .store-condition-bar{display:none}
+.badge-shelf{margin:12px auto 0;max-width:620px;width:calc(100% - 24px)}
+</style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Brand & Audio Header -->
+    <div class="brand-bar">
+      <div class="brand-left">
+        <div class="brand-logo">☕</div>
+        <div>
+          <div class="brand-title">POINT COFFEE — SERVE WITH HEART</div>
+          <div class="brand-sub">Simulasi Percakapan Kasir &amp; Pelayanan Konsumen</div>
+        </div>
+      </div>
+      <button id="audioToggleBtn" class="audio-btn" type="button" onclick="toggleAudio()">
+        <span id="audioIcon">🔊</span>
+        <span id="audioText">BGM Ceria Aktif</span>
+      </button>
+    </div>
+
+    <!-- SCREEN 1: THE GATEWAY & MISSION BRIEFING -->
+    <section id="gatewayScreen" class="glass-card">
+      <div class="badge-pill">🎯 LMS Cashier Roleplay • Simulasi Percakapan Nyata</div>
+      <h1>Serve With Heart: Simulasi Melayani Pelanggan di Counter Point Coffee</h1>
+
+      <div class="hook-box">
+        <strong>Mengapa Misi Ini Penting? (WHY):</strong><br />
+        Keahlian meracik minuman (<em>Head &amp; Hand</em>) saja belum cukup membuat pelanggan kembali. Tanpa ketulusan (<em>Heart</em>), kontrol emosi, dan alur percakapan kasir yang tepat, pelanggan hanya merasa biasa saja (<strong>OK</strong>) atau kecewa (<strong>ARGH / BOO</strong>). Mampukah kamu merespons setiap percakapan pelanggan di depan meja kasir untuk membawa mereka ke <strong>Level Kepuasan Pelanggan WOW</strong>?
+      </div>
+
+      <div class="form-grid">
+        <div class="input-group">
+          <label for="playerName">Nama Lengkap Barista *</label>
+          <input type="text" id="playerName" placeholder="Contoh: Andi Pratama" autocomplete="off" oninput="sanitizeNameInput(this)" />
+          <span id="nameHint" style="font-size:11.5px; color:var(--pc-muted);">* Hanya dapat diisi huruf (A–Z) dan spasi</span>
+        </div>
+        <div class="input-group">
+          <label for="playerNik">NIK Karyawan *</label>
+          <input type="text" id="playerNik" inputmode="numeric" pattern="[0-9]*" placeholder="Contoh: 2026041201" autocomplete="off" oninput="sanitizeNikInput(this)" />
+          <span id="nikHint" style="font-size:11.5px; color:var(--pc-muted);">* Hanya angka, minimal 10 digit (0/10)</span>
+        </div>
+      </div>
+      <div id="gatewayError" class="error-msg">⚠️ Mohon lengkapi Nama Lengkap (hanya huruf) dan NIK Karyawan (angka minimal 10 digit) sebelum melanjutkan.</div>
+
+      <button id="openBriefingBtn" class="secondary-btn" type="button" style="width:100%;" onclick="validateAndShowBriefing()">
+        📋 Lanjut ke Mission Briefing &amp; Peraturan Simulasi
+      </button>
+
+      <div id="briefingPanel" class="briefing-panel hidden">
+        <h3>🧭 Mission Objective</h3>
+        <ul class="briefing-list">
+          <li><span class="bullet-icon">✅</span><span>Menerapkan <strong>Prinsip 3H (Head, Hand, Heart)</strong>, <em>Keep Smiling (5S)</em>, <em>Eye Contact</em>, dan <em>Serve Your Customer Personally</em> saat berinteraksi dengan konsumen.</span></li>
+          <li><span class="bullet-icon">✅</span><span>Mengeksekusi percakapan kasir secara bertahap mulai dari menyambut pelanggan datang, menawarkan menu &amp; takaran, total belanja &amp; penawaran member, mengarahkan ke <em>sitting area</em>, hingga penyajian akhir.</span></li>
+          <li><span class="bullet-icon">✅</span><span>Menangani berbagai studi kasus konsumen (<em>Komplain, Penolakan Halus, Basic English, Substitusi Oat Milk, dan Serve Personally</em>) lewat dialog yang empatik.</span></li>
+        </ul>
+
+        <h3>📜 Peraturan Simulasi Kasir</h3>
+        <ul class="briefing-list">
+          <li><span class="bullet-icon">🎭</span><span>Kamu akan menghadapi <strong>16 momen percakapan nyata</strong> di depan meja kasir secara beruntun.</span></li>
+          <li><span class="bullet-icon">💬</span><span><strong>Tanpa Bocoran di Tengah Shift:</strong> Pilih kalimat respon langsung yang paling tepat untuk diucapkan kepada pelanggan. Ekspresi dan reaksi pelanggan langsung muncul, dan kesimpulan urutan pelayanan yang benar dirangkum di akhir shift.</span></li>
+          <li><span class="bullet-icon">🏆</span><span><strong>Target Kelulusan:</strong> Raih skor minimal <strong>80% (Level Kepuasan Pelanggan AHA–WOW)</strong>.</span></li>
+        </ul>
+
+        <button class="primary-btn" type="button" onclick="startGame()">
+          🚀 Buka Counter Kasir — Mulai Melayani Sekarang!
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: CORE EXECUTION (VISUAL COUNTER ROLEPLAY) -->
+    <section id="gameScreen" class="glass-card hidden">
+      <div class="hud-grid">
+        <div class="hud-box">
+          <span class="hud-label">Barista Bertugas</span>
+          <span class="hud-value" id="hudPlayerInfo" style="font-size:14px;">-</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">Momen Interaksi</span>
+          <span class="hud-value" id="hudQueueLabel">Scene 1 / 16</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">Target Kepuasan</span>
+          <span class="hud-value">Level AHA / WOW</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span id="progressLabel">Progress Shift: Scene 1 dari 16</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="counter-stage">
+        <div class="stage-top-bar">
+          <span class="stage-topic" id="stageTopic">SCENE 1 • MENYAMBUT PELANGGAN</span>
+          <span class="stage-bloom" id="stageBloom">Level C-3 • Aplikasi</span>
+        </div>
+
+        <div class="stage-arena">
+<div class="booth" id="booth"><svg viewBox="0 -70 400 320" aria-hidden="true"><rect y="-70" width="400" height="320" fill="#f4e7d3"/><path d="M0 52H400" stroke="#e6d3b8"/><path d="M0 70H400" stroke="#e6d3b8"/><path d="M0 88H400" stroke="#e6d3b8"/><path d="M0 106H400" stroke="#e6d3b8"/><path d="M0 124H400" stroke="#e6d3b8"/><path d="M0 142H400" stroke="#e6d3b8"/><path d="M0 160H400" stroke="#e6d3b8"/><path d="M0 178H400" stroke="#e6d3b8"/>
+<rect x="6" y="-66" width="388" height="62" rx="10" fill="#20332b" stroke="#b98552" stroke-width="4"/><text x="200" y="-51" text-anchor="middle" font-size="10" font-weight="800" fill="#f5c05a">MENU</text><g transform="translate(18 -45)"><path d="M0 4h24l-4 32H4z" fill="#eef7f4"/><path d="M2 12h20l-3 22H5z" fill="#b5793f"/><path d="M7 15h6v6H7zM13 22h5v5h-5z" fill="#fff" opacity=".55"/><rect x="-2" y="1" width="28" height="4" rx="2" fill="#fff"/><path d="M15 1l5-7" stroke="#2fa275" stroke-width="2.5"/></g><path d="M48 -36h44M48 -27h30" stroke="#f8f5ee" stroke-width="3" stroke-linecap="round" opacity=".7"/><text x="48" y="-10" font-size="10" font-weight="800" fill="#f5c05a">18K</text><g transform="translate(128 -45)"><path d="M0 4h24l-4 32H4z" fill="#eef7f4"/><path d="M2 12h20l-3 22H5z" fill="#c99a6b"/><path d="M2 12h20l-1 6H3z" fill="#f6ead8"/><path d="M5 28h5v5H5zM11 27h5v5h-5zM16 29h4v4h-4z" fill="#3a1f12"/><rect x="-2" y="1" width="28" height="4" rx="2" fill="#fff"/><path d="M15 1l5-7" stroke="#2fa275" stroke-width="2.5"/></g><path d="M158 -36h70M158 -27h56" stroke="#f8f5ee" stroke-width="3" stroke-linecap="round" opacity=".7"/><text x="158" y="-10" font-size="10" font-weight="800" fill="#f5c05a">22K</text><g transform="translate(285 -45)"><path d="M0 4h24l-4 32H4z" fill="#eef7f4"/><path d="M2 12h20l-3 22H5z" fill="#4a2414"/><path d="M7 15h6v6H7zM13 22h5v5h-5z" fill="#fff" opacity=".55"/><rect x="-2" y="1" width="28" height="4" rx="2" fill="#fff"/><path d="M15 1l5-7" stroke="#2fa275" stroke-width="2.5"/></g><path d="M315 -36h44M315 -27h30" stroke="#f8f5ee" stroke-width="3" stroke-linecap="round" opacity=".7"/><text x="315" y="-10" font-size="10" font-weight="800" fill="#f5c05a">15K</text><rect x="268" y="62" width="13" height="20" rx="3" fill="#8a5a3b"/><rect x="269" y="59" width="11" height="4" rx="1.5" fill="#5b3a29"/><rect x="287" y="66" width="13" height="16" rx="3" fill="#e8a33d"/><rect x="288" y="63" width="11" height="4" rx="1.5" fill="#5b3a29"/><rect x="306" y="62" width="13" height="20" rx="3" fill="#fff"/><rect x="307" y="59" width="11" height="4" rx="1.5" fill="#5b3a29"/><rect x="344" y="66" width="13" height="16" rx="3" fill="#8a5a3b"/><rect x="345" y="63" width="11" height="4" rx="1.5" fill="#5b3a29"/><rect x="268" y="100" width="13" height="18" rx="3" fill="#fff"/><rect x="269" y="97" width="11" height="4" rx="1.5" fill="#5b3a29"/><rect x="326" y="100" width="13" height="18" rx="3" fill="#c96f4a"/><rect x="327" y="97" width="11" height="4" rx="1.5" fill="#5b3a29"/><rect x="362" y="100" width="13" height="18" rx="3" fill="#e8a33d"/><rect x="363" y="97" width="11" height="4" rx="1.5" fill="#5b3a29"/><path d="M260 83H384M260 119H384" stroke="#8b5e3c" stroke-width="5" stroke-linecap="round"/><path d="M150 26V46" stroke="#3b2a20" stroke-width="2"/><ellipse class="lamp" cx="150" cy="66" rx="30" ry="22" fill="#ffd36b"/><path d="M137 57q13-24 26 0z" fill="#00472f"/><circle cx="150" cy="58" r="4" fill="#fff2b3"/><path d="M240 26V46" stroke="#3b2a20" stroke-width="2"/><ellipse class="lamp" cx="240" cy="66" rx="30" ry="22" fill="#ffd36b"/><path d="M227 57q13-24 26 0z" fill="#00472f"/><circle cx="240" cy="58" r="4" fill="#fff2b3"/><path d="M0 0h40v26a20 12 0 0 1-40 0z" fill="#006241"/><path d="M40 0h40v26a20 12 0 0 1-40 0z" fill="#fdf8ee"/><path d="M80 0h40v26a20 12 0 0 1-40 0z" fill="#006241"/><path d="M120 0h40v26a20 12 0 0 1-40 0z" fill="#fdf8ee"/><path d="M160 0h40v26a20 12 0 0 1-40 0z" fill="#006241"/><path d="M200 0h40v26a20 12 0 0 1-40 0z" fill="#fdf8ee"/><path d="M240 0h40v26a20 12 0 0 1-40 0z" fill="#006241"/><path d="M280 0h40v26a20 12 0 0 1-40 0z" fill="#fdf8ee"/><path d="M320 0h40v26a20 12 0 0 1-40 0z" fill="#006241"/><path d="M360 0h40v26a20 12 0 0 1-40 0z" fill="#fdf8ee"/></svg><div class="barista-wrap" id="baristaSvgSlot"></div><svg class="lyr" viewBox="0 -70 400 320" aria-hidden="true"><rect y="186" width="400" height="64" fill="#734a31"/><rect x="8" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="36" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="64" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="92" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="120" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="148" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="176" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="204" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="232" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="260" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="288" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="316" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="344" y="194" width="14" height="56" fill="#8a5a3b"/><rect x="372" y="194" width="14" height="56" fill="#8a5a3b"/><rect y="178" width="400" height="14" rx="4" fill="#d9a56c"/><rect y="178" width="400" height="4" fill="#f0c794"/>
+<rect x="322" y="124" width="66" height="54" rx="8" fill="#c7ced1"/><rect x="322" y="124" width="66" height="16" rx="7" fill="#006241"/><circle cx="335" cy="132" r="3" fill="#f5c05a"/><circle cx="346" cy="132" r="3" fill="#fff"/><rect x="334" y="147" width="42" height="7" rx="2" fill="#4a5357"/><path d="M345 154v5M365 154v5" stroke="#4a5357" stroke-width="4"/>
+<path d="M340 164h10v9q-5 5-10 0zM360 164h10v9q-5 5-10 0z" fill="#fff"/><path class="steam" style="animation-delay:0s" d="M345 162q-6-7 0-13t0-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path class="steam" style="animation-delay:0.9s" d="M365 162q-6-7 0-13t0-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<rect x="170" y="148" width="34" height="24" rx="3" fill="#26312d"/><rect x="174" y="152" width="26" height="16" fill="#8fe0bd"/><path d="M187 172v7" stroke="#26312d" stroke-width="6"/>
+<path d="M296 164L290 134" stroke="#2fa275" stroke-width="3" stroke-linecap="round"/><path d="M300 164L298 134" stroke="#e63963" stroke-width="3" stroke-linecap="round"/><path d="M304 164L305 134" stroke="#2fa275" stroke-width="3" stroke-linecap="round"/><path d="M308 164L313 134" stroke="#f5a623" stroke-width="3" stroke-linecap="round"/><path d="M312 164L320 134" stroke="#2fa275" stroke-width="3" stroke-linecap="round"/><rect x="290" y="156" width="28" height="23" rx="4" fill="#8a5a3b"/><g class="served"><path d="M146 158h18l-3 22h-12z" fill="#fff" stroke="#c9b8a4"/><rect x="144" y="154" width="22" height="5" rx="2" fill="#006241"/><circle cx="155" cy="169" r="4" fill="#006241"/><path class="steam" style="animation-delay:0.3s" d="M155 150q-6-7 0-13t0-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+<g class="good" font-size="18"><text class="heart" x="40" y="130" fill="#e63963">♥</text><text class="heart" x="132" y="142" fill="#e63963" style="animation-delay:.4s">♥</text><text class="heart" x="136" y="112" fill="#f5a623" style="animation-delay:.2s">✦</text></g>
+<g class="meh"><circle cx="128" cy="136" r="3" fill="#fff"/><circle cx="136" cy="128" r="5" fill="#fff"/><ellipse cx="154" cy="110" rx="24" ry="17" fill="#fff" stroke="#d9a56c" stroke-width="2"/><text id="mehIcon" x="154" y="117" text-anchor="middle" font-size="18">🤔</text></g></svg><div class="character-wrap" id="customerSvgSlot"></div></div>
+<div class="speech-card"><div class="speech-name"><span id="speechCustomerName">Kak Jansen</span><span id="speechMoodBadge" style="font-size:11px;color:var(--pc-muted)">💬 Di Depan Kasir</span></div><div class="speech-text" id="speechBubbleText"></div></div>
+<div class="badge-shelf">
+        <div style="font-size:12px; font-weight:800; color:var(--pc-green-dark); margin-bottom:6px;">
+          🏅 LENCANA SHIFT BARISTA:
+        </div>
+        <div class="badges-row">
+          <div class="badge-item" id="badge1">
+            <div class="badge-icon">☕</div>
+            <div>
+              <div class="badge-info-title">Frontliner Sigap</div>
+              <div class="badge-info-desc">Tuntaskan 7 interaksi kasir</div>
+            </div>
+          </div>
+          <div class="badge-item" id="badge2">
+            <div class="badge-icon">💚</div>
+            <div>
+              <div class="badge-info-title">Empathy Handler</div>
+              <div class="badge-info-desc">Tuntaskan 12 interaksi kasir</div>
+            </div>
+          </div>
+          <div class="badge-item" id="badge3">
+            <div class="badge-icon">👑</div>
+            <div>
+              <div class="badge-info-title">Serve With Heart Master</div>
+              <div class="badge-info-desc">Selesaikan seluruh 16 interaksi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="store-condition-bar"><div class="store-cond-item" id="storeChairStatus">🪑 Sitting Area: Tersedia Kursi Kosong</div><div class="store-cond-item" id="storeQueueStatus">👥 Antrian Kasir: Normal</div><div class="store-cond-item" id="baristaFocusStatus">👀 Barista: Fokus Konsumen &amp; Pantau Toko</div></div>
+</div>
+      </div>
+
+      <div class="case-context" id="caseContextText"></div>
+
+      <div class="prompt-label">🎙️ Apa yang Anda ucapkan / lakukan kepada konsumen?</div>
+      <div class="options-list" id="optionsContainer"></div>
+
+      <div id="reactionBanner" class="reaction-banner"></div>
+
+      <button id="nextBtn" class="primary-btn hidden" style="margin-top:14px;" type="button" onclick="nextStep()">
+        Lanjutkan Percakapan ➡️
+      </button>
+    </section>
+
+    <!-- SCREEN 3: POST-ACTION DEBRIEF & KESIMPULAN URUTAN PELAYANAN -->
+    <section id="debriefScreen" class="glass-card hidden">
+      <div class="result-hero">
+        <div class="badge-pill" id="debriefLevelPill">LEVEL KEPUASAN PELANGGAN: WOW</div>
+        <h2 style="font-size:20px; color:var(--pc-green-dark);" id="debriefPlayerHeader">Hasil Evaluasi Shift Barista</h2>
+        <div class="result-score-big" id="debriefScoreBig">1400 Poin (88%)</div>
+        <div style="font-size:13.5px; color:var(--pc-muted);" id="debriefStatsText">Respon Sesuai Standar SOP: 14 dari 16 interaksi</div>
+      </div>
+
+      <div id="reinforcementBox" class="reinforcement-box"></div>
+
+      <div class="sop-conclusion-box">
+        <h3>📌 Kesimpulan Urutan Pelayanan Point Coffee yang Benar</h3>
+        <div class="sop-step-list">
+          <div class="sop-step-item">
+            <span class="sop-step-num">01 SAPAAN</span>
+            <div>Ucapkan sapaan wajib <strong>“Point Coffee – Always on Point.”</strong> disertai sikap <strong>5S</strong> (Senyum, Sapa, Salam, Sopan, Santun) dan <strong>Eye Contact</strong> begitu konsumen menghampiri counter sebelum konsumen berbicara.</div>
+          </div>
+          <div class="sop-step-item">
+            <span class="sop-step-num">02 PENAWARAN</span>
+            <div>Tawarkan menu favorit bertanda <strong>Jempol</strong> (<em>Palm Sugar Latte, Cappuccino with Coffee Jelly</em>), konfirmasi takaran gula &amp; es (<em>ns, ls, ni, li</em>), serta tawarkan solusi substitusi bila diperlukan (mis. penggantian susu ke <strong>Oat Milk +Rp4.000</strong>).</div>
+          </div>
+          <div class="sop-step-item">
+            <span class="sop-step-num">03 TRANSAKSI</span>
+            <div>Sebutkan total belanja terlebih dahulu lalu <strong>tanyakan kepemilikan member Indomaret PoinKu</strong>; bila belum punya, tawarkan pendaftaran gratis &amp; benefitnya (1 stamp per Rp20.000, 10 stamp gratis 1 minuman), proses pembayaran dengan kedua tangan, dan persilakan konsumen menunggu di <strong>sitting area</strong> dengan menginformasikan bahwa <strong>namanya akan dipanggil</strong> saat minuman siap.</div>
+          </div>
+          <div class="sop-step-item">
+            <span class="sop-step-num">04 PENYAJIAN</span>
+            <div>Sajikan tepat waktu (<strong>3 menit</strong> untuk 1 minuman, <strong>6 menit</strong> untuk 2 minuman), pastikan cup <em>cold</em> ter-<em>seal</em>, <strong>panggil nama konsumen</strong>, sebutkan kembali pesanannya, arahkan pengambilan <strong>condiment sedotan</strong>, dan ucapkan terima kasih.</div>
+          </div>
+          <div class="sop-step-item">
+            <span class="sop-step-num">05 HANDLING</span>
+            <div>Terapkan prinsip <strong>Serve With Heart</strong>: saat komplain bersikap <em>Sabar, Minta Maaf, Cek Cup, Empati, Itikad Baik, dan Melakukan Perbaikan (ganti baru)</em>; lakukan <em>Penolakan Halus</em> berbasis standar produk; kuasai <em>Basic English</em>; jaga kontrol emosi saat ramai; serta berikan sentuhan personal (<em>Serve Your Customer Personally</em>).</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <div style="font-size:13px; font-weight:800; color:var(--pc-green-dark); margin-bottom:6px;">
+          🏅 Lencana Shift yang Diraih:
+        </div>
+        <div class="badges-row" id="debriefBadgesContainer"></div>
+      </div>
+
+      <h3 style="font-size:16px; color:var(--pc-green-dark); margin-bottom:10px;">
+        📋 Evaluasi Detail Tiap Momen Percakapan
+      </h3>
+      <div id="reviewContainer"></div>
+
+      <button class="primary-btn" type="button" onclick="restartGame()" style="margin-top:10px;">
+        🔄 Ulangi Simulasi Shift Kasir
+      </button>
+    </section>
+
+    <footer>Education &amp; Training Dept. © 2026</footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BARISTA SVG (ATTENTIVE TO CUSTOMER & MONITORING STORE CONDITIONS)
+    // =========================================================================
+    function drawPerson(o, face) {
+      const s = o.skin, c = o.hair, top = o.top;
+      const arm = (d, x, y, cls) => `<g class="${cls||''}"><path d="${d}" fill="none" stroke="${top}" stroke-width="15" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="7.5" fill="${s}"/></g>`;
+      const back = o.style === "long" ? `<path d="M28 52Q28 17 60 17T92 52Q92 90 102 108Q60 124 18 108Q28 90 28 52Z" fill="${c}"/>`
+        : o.style === "bun" ? `<circle cx="60" cy="19" r="13" fill="${c}"/>` : "";
+      return `<svg class="person" viewBox="0 0 120 150"><g class="breathe">${back}
+        <path d="M24 150V108Q26 86 50 84H70Q94 86 96 108V150Z" fill="${top}"/>
+        <rect x="52" y="70" width="16" height="20" rx="7" fill="${s}"/><path d="M48 85L60 100L72 85Z" fill="${o.inner||'#fff'}"/>
+        ${o.tie ? '<path d="M57 98h6l3 24-6 8-6-8z" fill="#c0392b"/>' : ''}
+        ${o.apron ? '<path d="M42 100H78L86 150H34Z" fill="#006241"/><path d="M43 101L50 86M77 101L70 86" stroke="#006241" stroke-width="4"/><circle cx="60" cy="117" r="9" fill="#fff"/><text x="60" y="120" font-size="8.5" font-weight="900" text-anchor="middle" fill="#006241">PC</text>' : ''}
+        ${arm("M30 103Q16 122 29 137", 29, 137)}
+        ${o.apron ? arm("M90 103Q104 130 78 138", 76, 138, "wipe") : o.wave ? arm("M92 108Q114 102 108 75", 108, 72, "wave") : arm("M90 103Q104 122 91 137", 91, 137)}
+        <g class="head"><circle cx="34" cy="55" r="5" fill="${s}"/><circle cx="86" cy="55" r="5" fill="${s}"/><ellipse cx="60" cy="52" rx="26" ry="28" fill="${s}"/>
+        <path d="M33 52Q30 19 62 20Q90 22 87 52Q81 34 68 33Q52 45 33 52Z" fill="${c}"/>
+        <path d="M44 29Q57 22 72 27" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>
+        ${o.beard ? `<path d="M36 58Q40 84 60 82T84 58Q76 76 60 75T36 58Z" fill="${c}" opacity=".75"/>` : ''}
+        <g class="face">${face}</g>
+        ${o.glasses ? '<g fill="none" stroke="#1f2937" stroke-width="1.8"><rect x="40" y="45" width="17" height="13" rx="5"/><rect x="63" y="45" width="17" height="13" rx="5"/><path d="M57 50h6"/></g>' : ''}
+        ${o.apron ? '<path d="M34 33Q36 12 60 12T86 33Z" fill="#006241"/><path d="M32 33Q60 27 92 36Q62 41 32 33Z" fill="#00472f"/>' : ''}
+        </g>
+        ${o.cup ? '<path d="M82 124h18l-3 22H85z" fill="#fff" stroke="#006241" stroke-width="2"/><rect x="80" y="120" width="22" height="5" rx="2" fill="#006241"/>' : ''}
+        ${o.bag ? '<path d="M84 137q8-14 16 0" fill="none" stroke="#b5651d" stroke-width="2.5"/><rect x="80" y="135" width="24" height="15" rx="3" fill="#f4a261"/>' : ''}
+      </g></svg>`;
+    }
+
+    function getBaristaSvg() {
+      return drawPerson({skin:"#f6c9a8", hair:"#1b2622", top:"#fdfaf4", apron:true}, getFaceExpression("neutral").replace(/class="talking-mouth"/g, ""));
+    }
+
+    // =========================================================================
+    // EXPRESSIVE SVG CUSTOMER PORTRAITS (DYNAMIC BROWS, EYES, BLUSH & MOUTHS)
+    // =========================================================================
+    function getFaceExpression(mood = "talking") {
+      if (mood === "happy") {
+        return `
+          <path d="M43 43 Q50 38 56 42" stroke="#2c1e16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M64 42 Q70 38 77 43" stroke="#2c1e16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M45 52 Q50 46 55 52" stroke="#1f2937" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <path d="M65 52 Q70 46 75 52" stroke="#1f2937" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <ellipse cx="43" cy="58" rx="4.5" ry="2.6" fill="#ff758f" opacity="0.48"/>
+          <ellipse cx="77" cy="58" rx="4.5" ry="2.6" fill="#ff758f" opacity="0.48"/>
+          <path d="M50 63 Q60 75 70 63 Z" fill="#ffffff" stroke="#7c2d12" stroke-width="2.2" stroke-linejoin="round"/>
+          <text x="86" y="34" font-size="13" fill="#f5b041" class="sparkle-pop">✦</text>
+          <text x="22" y="42" font-size="11" fill="#1e9e6a" class="sparkle-pop">✦</text>
+        `;
+      }
+
+      if (mood === "annoyed") {
+        return `
+          <path d="M43 43 L56 48" stroke="#2c1e16" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <path d="M77 43 L64 48" stroke="#2c1e16" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <ellipse cx="50" cy="52" rx="3.4" ry="2.4" fill="#1f2937"/>
+          <ellipse cx="70" cy="52" rx="3.4" ry="2.4" fill="#1f2937"/>
+          <line x1="45" y1="49" x2="55" y2="50.5" stroke="#2c1e16" stroke-width="2"/>
+          <line x1="75" y1="49" x2="65" y2="50.5" stroke="#2c1e16" stroke-width="2"/>
+          <path d="M51 70 Q60 62 69 70" stroke="#7c2d12" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <path d="M84 30 L88 34 M88 30 L84 34" stroke="#e63946" stroke-width="2.2" stroke-linecap="round"/>
+        `;
+      }
+
+      if (mood === "unhappy") {
+        return `
+          <path d="M43 46 Q50 42 56 44" stroke="#2c1e16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M64 44 Q70 42 77 46" stroke="#2c1e16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="53" r="2.8" fill="#1f2937"/>
+          <circle cx="70" cy="53" r="2.8" fill="#1f2937"/>
+          <circle cx="49" cy="52" r="0.9" fill="#ffffff"/>
+          <circle cx="69" cy="52" r="0.9" fill="#ffffff"/>
+          <path d="M52 70 Q60 63 68 70" stroke="#7c2d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M83 36 Q86 41 83 44 Q80 41 83 36 Z" fill="#60a5fa"/>
+        `;
+      }
+
+      if (mood === "confused") {
+        return `
+          <path d="M43 42 Q50 38 56 42" stroke="#2c1e16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M64 45 L76 44" stroke="#2c1e16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="50.5" r="3" fill="#1f2937"/>
+          <circle cx="70" cy="50.5" r="3" fill="#1f2937"/>
+          <circle cx="51" cy="49.5" r="1.1" fill="#ffffff"/>
+          <circle cx="71" cy="49.5" r="1.1" fill="#ffffff"/>
+          <path d="M53 67 Q57 64 61 67 Q64 69 67 66" stroke="#7c2d12" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <text x="84" y="36" font-size="14" font-weight="800" fill="#d97706">?</text>
+        `;
+      }
+
+      if (mood === "tired") {
+        return `
+          <path d="M43 46 L56 43" stroke="#2c1e16" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+          <path d="M77 46 L64 43" stroke="#2c1e16" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="52" r="2.7" fill="#1f2937"/>
+          <circle cx="70" cy="52" r="2.7" fill="#1f2937"/>
+          <line x1="45" y1="50" x2="55" y2="51" stroke="#2c1e16" stroke-width="2.2"/>
+          <line x1="65" y1="51" x2="75" y2="50" stroke="#2c1e16" stroke-width="2.2"/>
+          <path d="M46 56 Q50 58 54 56" stroke="#9c6644" stroke-width="1.3" fill="none"/>
+          <path d="M66 56 Q70 58 74 56" stroke="#9c6644" stroke-width="1.3" fill="none"/>
+          <ellipse cx="60" cy="67" rx="4.5" ry="3.2" fill="#8e2c2c" class="talking-mouth"/>
+          <path d="M84 37 Q87 42 84 45 Q81 42 84 37 Z" fill="#60a5fa"/>
+        `;
+      }
+
+      if (mood === "neutral") {
+        return `
+          <path d="M44 44 Q50 42 56 44" stroke="#2c1e16" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M64 44 Q70 42 76 44" stroke="#2c1e16" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="51" r="2.9" fill="#1f2937"/>
+          <circle cx="70" cy="51" r="2.9" fill="#1f2937"/>
+          <circle cx="49" cy="50" r="1" fill="#ffffff"/>
+          <circle cx="69" cy="50" r="1" fill="#ffffff"/>
+          <path d="M53 66 Q60 69 67 66" stroke="#7c2d12" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        `;
+      }
+
+      return `
+        <path d="M44 43 Q50 40 56 43" stroke="#2c1e16" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        <path d="M64 43 Q70 40 76 43" stroke="#2c1e16" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+        <circle cx="50" cy="51" r="3" fill="#1f2937"/>
+        <circle cx="70" cy="51" r="3" fill="#1f2937"/>
+        <circle cx="49" cy="50" r="1.1" fill="#ffffff"/>
+        <circle cx="69" cy="50" r="1.1" fill="#ffffff"/>
+        <ellipse cx="60" cy="67" rx="5.5" ry="4" fill="#8e2c2c" class="talking-mouth"/>
+      `;
+    }
+
+    function getCustomerSvg(type, mood = "talking") {
+      const P = (skin, hair, top, extra) => Object.assign({skin, hair, top}, extra);
+      const looks = {
+        jansen: P("#f6ccb0","#2b2d42","#1e6091"),
+        alia: P("#fbd5bd","#3d2314","#d97757",{style:"long",cup:true}),
+        arip: P("#eebc98","#1b1b1b","#2d6a4f",{beard:true}),
+        isac: P("#fbe0cc","#8d6e63","#2b2d42",{tie:true}),
+        raka: P("#f7cfb2","#1f2421","#e07a5f",{glasses:true}),
+        zagoto: P("#e5b38c","#1b1b1b","#3a5a40",{bag:true}),
+        halim: P("#f5cca8","#2b2d42","#457b9d",{inner:"#f1faee"}),
+        ika: P("#fbd7c0","#2e1d18","#2b7a62",{style:"long",inner:"#fffaf2"}),
+        donny: P("#f2c4a2","#212529","#264653",{inner:"#e9c46a"})
+      };
+      const look = looks[type] || P("#fbd5bd","#2c1e16","#3d405b",{style:"bun"});
+      return drawPerson(Object.assign({}, look, {wave: mood === "happy"}), getFaceExpression(mood));
+    }
+
+    // =========================================================================
+    // 16 NATURAL CONVERSATIONAL SCENARIOS (C-3 & C-4, STANDARDIZED LENGTHS)
+    // =========================================================================
+    const scenarios = [
+      {
+        id: 1,
+        charType: "jansen",
+        customerName: "Kak Jansen",
+        initialMood: "talking",
+        topic: "SCENE 1 • MENYAMBUT PELANGGAN DATANG",
+        bloom: "Level C-3 • Aplikasi",
+        speech: "“Permisi Kak, pagi... (baru melangkah mendekati meja kasir sambil melihat papan menu di atas).”",
+        context: "Kak Jansen baru saja tiba di depan meja kasir saat outlet mulai ramai. Bagaimana kalimat sambutan pertama Anda sebagai Barista?",
+        options: [
+          {
+            key: "A",
+            text: "“Point Coffee – Always on Point. Selamat pagi Kak, silakan mau pesan minuman apa hari ini?” (tersenyum ramah & eye contact)",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Pagi juga Kak! Wah ramah banget sapaannya, saya lagi pengen minum kopi nih.”",
+            analysis: "Tepat! Sapaan wajib 'Point Coffee – Always on Point.' langsung diucapkan sebelum konsumen berbicara, disertai senyum 5S dan eye contact."
+          },
+          {
+            key: "B",
+            text: "“Selamat pagi Kak, silakan dilihat dulu menu-menu kami di papan atas kalau sudah siap pesan langsung sebutkan saja ya Kak.”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“Oh iya pagi Kak... sebentar ya saya lihat-lihat dulu daftar menunya di atas.”",
+            analysis: "Perlu perbaikan. Sapaan pembuka belum menyertakan slogan wajib 'Point Coffee – Always on Point.'."
+          },
+          {
+            key: "C",
+            text: "“Pagi Kak, mau pesan kopi panas atau es kopi dingin hari ini? Silakan langsung di kasir sebelah sini biar cepat saya input.”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“Pagi Kak, iya ini saya mau pesan kopi, sebentar saya pilih dulu menunya.”",
+            analysis: "Perlu perbaikan. Langsung menanyakan pesanan tanpa sapaan wajib 'Point Coffee – Always on Point.' melewatkan standar sambutan awal."
+          }
+        ]
+      },
+      {
+        id: 2,
+        charType: "jansen",
+        customerName: "Kak Jansen",
+        initialMood: "confused",
+        topic: "SCENE 2 • MENAWARKAN REKOMENDASI KOPI",
+        bloom: "Level C-3 • Aplikasi",
+        speech: "“Saya lagi pengen minum kopi tapi bingung pilih yang mana. Di sini rekomendasi kopi yang enak apa ya Kak?”",
+        context: "Kak Jansen menanyakan rekomendasi kopi yang enak di Point Coffee. Bagaimana cara Anda menawarkan menu favorit kepada Kak Jansen?",
+        options: [
+          {
+            key: "A",
+            text: "“Untuk menu kopi di sini semuanya enak dan laris kok Kak, Kakak tinggal pilih saja sesuai selera mau yang manis atau yang pahit kopinya.”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“Hmm gitu ya Kak... masih agak bingung sih, tapi saya coba pesan Palm Sugar Latte deh.”",
+            analysis: "Perlu perbaikan. Jawaban terlalu umum dan tidak menyebutkan langsung menu favorit bertanda Jempol secara spesifik."
+          },
+          {
+            key: "B",
+            text: "“Kami ada Palm Sugar Latte Kak, atau kalau suka yang ada topping jeli bisa coba Cappuccino with Coffee Jelly, keduanya favorit di sini.”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Wah Palm Sugar Latte kedengarannya enak banget! Boleh Kak, saya pesan satu Iced Palm Sugar Latte ya.”",
+            analysis: "Tepat! Anda merekomendasikan menu favorit bertanda Jempol (Palm Sugar Latte & Cappuccino with Coffee Jelly) dengan bahasa percakapan yang natural."
+          },
+          {
+            key: "C",
+            text: "“Kalau lagi bingung mending pesan Iced Americano saja Kak, soalnya paling cepat dibuat dan tanpa campuran susu atau sirup.”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Waduh saya kurang suka kopi hitam pahit Kak, pengennya es kopi susu yang manis dan creamy.”",
+            analysis: "Perlu perbaikan. Mengarahkan menu berdasarkan kecepatan buat tanpa mempertimbangkan selera konsumen membuat pelanggan kurang cocok."
+          }
+        ]
+      },
+      {
+        id: 3,
+        charType: "jansen",
+        customerName: "Kak Jansen",
+        initialMood: "talking",
+        topic: "SCENE 3 • KONFIRMASI TAKARAN GULA & ES",
+        bloom: "Level C-3 • Aplikasi",
+        speech: "“Oke, saya pesan satu Iced Palm Sugar Latte ya Kak.”",
+        context: "Sesuai urutan SOP pelayanan setelah pesanan dicatat, hal apa yang wajib Anda konfirmasi sebelum menyebutkan total belanja?",
+        options: [
+          {
+            key: "A",
+            text: "“Baik Kak, untuk Iced Palm Sugar Latte-nya takaran gula dan es batunya mau normal atau less sugar / less ice Kak?”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Gula dan esnya normal saja ya Kak, biar pas rasanya. Jadi total belanjanya berapa ya Kak?”",
+            analysis: "Tepat! Mengonfirmasi takaran gula (normal / less sugar) dan es (normal / less ice) wajib dilakukan sebelum menyebut total belanja."
+          },
+          {
+            key: "B",
+            text: "“Baik Kak, Iced Palm Sugar Latte satu seharga Rp25.000. Pembayaran dengan apa ya?”",
+            correct: false,
+            reactionMood: "confused",
+            reactionSpeech: "“Eh sebentar Kak, gula sama esnya belum ditanya lho. Saya nggak mau yang terlalu hambar.”",
+            analysis: "Perlu perbaikan. Anda langsung menyebut harga dan meminta pembayaran tanpa mengonfirmasi takaran gula dan es terlebih dahulu."
+          },
+          {
+            key: "C",
+            text: "“Oke Kak, satu Iced Palm Sugar Latte langsung saya buatkan ya. Atas nama siapa?”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Atas nama Jansen. Tapi takaran gula sama esnya nggak ditanyakan dulu ya Kak?”",
+            analysis: "Perlu perbaikan. Takaran gula dan es wajib dikonfirmasi sebelum pesanan diracik."
+          }
+        ]
+      },
+      {
+        id: 4,
+        charType: "jansen",
+        customerName: "Kak Jansen",
+        initialMood: "talking",
+        topic: "SCENE 4 • TOTAL BELANJA & TANYA MEMBER",
+        bloom: "Level C-3 • Aplikasi",
+        speech: "“Gula dan esnya normal saja ya Kak. Total belanjanya jadi berapa ya?”",
+        context: "Kak Jansen menanyakan total belanja untuk 1 Iced Palm Sugar Latte (Rp25.000). Bagaimana urutan penyampaian yang benar sebelum pembayaran?",
+        options: [
+          {
+            key: "A",
+            text: "“Untuk satu Iced Palm Sugar Latte totalnya Rp25.000 ya Kak. Sebelum pembayaran, apakah Kakak sudah punya member Indomaret PoinKu?”",
+            correct: true,
+            reactionMood: "neutral",
+            reactionSpeech: "“Belum punya Kak, saya belum daftar member Indomaret PoinKu nih.”",
+            analysis: "Tepat! Setelah menyebutkan total belanja dengan jelas, Barista wajib menanyakan kepemilikan member Indomaret PoinKu terlebih dahulu."
+          },
+          {
+            key: "B",
+            text: "“Totalnya Rp25.000 ya Kak, silakan langsung dibayar tunai atau non-tunai sekarang supaya pesanan bisa cepat saya proses di kasir.”",
+            correct: false,
+            reactionMood: "confused",
+            reactionSpeech: "“Oh Rp25.000 ya Kak... di sini nggak ada program member atau poin belanja gitu ya Kak?”",
+            analysis: "Perlu perbaikan. Anda langsung meminta pembayaran tanpa menanyakan kepemilikan member Indomaret PoinKu terlebih dahulu."
+          },
+          {
+            key: "C",
+            text: "“Pesanan satu Iced Palm Sugar Latte normal sudah masuk ya Kak, silakan langsung scan barcode member dulu sebelum saya hitung harganya.”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Sebentar Kak, jadi total harga pesanan saya berapa ya? Tolong disebutkan dulu totalnya.”",
+            analysis: "Perlu perbaikan. Sesuai urutan SOP, total belanja wajib disebutkan terlebih dahulu sebelum menanyakan member."
+          }
+        ]
+      },
+      {
+        id: 5,
+        charType: "jansen",
+        customerName: "Kak Jansen",
+        initialMood: "neutral",
+        topic: "SCENE 5 • PENAWARAN MEMBER & BENEFITNYA",
+        bloom: "Level C-3 • Aplikasi",
+        speech: "“Belum punya Kak, saya belum daftar member Indomaret PoinKu nih.”",
+        context: "Kak Jansen belum memiliki member Indomaret PoinKu. Bagaimana respon Anda untuk menawarkan member beserta benefitnya?",
+        options: [
+          {
+            key: "A",
+            text: "“Bisa daftar gratis di aplikasi Indomaret PoinKu Kak, tiap belanja Rp20.000 dapat 1 stamp dan 10 stamp gratis 1 minuman. Mau sekalian daftar?”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Oh lumayan juga ya benefitnya, tapi nanti saja lain kali deh Kak soalnya saya lagi agak buru-buru. Ini uang tunainya Rp50.000 ya.”",
+            analysis: "Tepat! Anda menawarkan pendaftaran gratis dan menjelaskan benefit Indomaret PoinKu secara ramah tanpa memaksa saat konsumen menunda."
+          },
+          {
+            key: "B",
+            text: "“Sebaiknya Kakak unduh dan daftar aplikasi Indomaret PoinKu sekarang juga di kasir supaya transaksi Rp25.000 hari ini tidak rugi poinnya.”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Waduh saya lagi buru-buru banget Kak, kalau harus daftar sekarang kayaknya nggak sempat deh.”",
+            analysis: "Perlu perbaikan. Penawaran member harus bersifat persuasif dengan menjelaskan benefitnya, bukan mendesak pelanggan yang sedang terburu-buru."
+          },
+          {
+            key: "C",
+            text: "“Oh belum punya ya Kak, ya sudah tidak apa-apa kalau begitu langsung saja bayar Rp25.000 di kasir biar antrean di belakang cepat jalan.”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“Oh gitu ya Kak... ya sudah nanti saja lain kali deh, ini uang tunainya Rp50.000 ya.”",
+            analysis: "Perlu perbaikan. Ketika konsumen belum punya member, Barista wajib menawarkan dan menjelaskan benefit Indomaret PoinKu terlebih dahulu."
+          }
+        ]
+      },
+      {
+        id: 6,
+        charType: "jansen",
+        customerName: "Kak Jansen",
+        initialMood: "talking",
+        topic: "SCENE 6 • PEMBAYARAN & ARAHKAN KE SITTING AREA",
+        bloom: "Level C-3 • Aplikasi",
+        speech: "“Nanti saja lain kali deh Kak soalnya saya lagi agak buru-buru. Ini uang tunainya Rp50.000 ya.”",
+        context: "Kak Jansen menyerahkan uang pembayaran Rp50.000 untuk transaksi Rp25.000. Apa yang Anda lakukan setelah menerima pembayaran dan menyerahkan kembalian serta struk?",
+        options: [
+          {
+            key: "A",
+            text: "“Terima kasih uangnya Rp50.000, ini kembalian Rp25.000 dan struknya ya Kak Jansen. Silakan ditunggu di sitting area ya, nanti namanya akan dipanggil.”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Oke siap Kak, kembalian dan struknya sudah saya terima. Saya tunggu di sitting area sebelah sana ya!”",
+            analysis: "Tepat! Setelah memproses pembayaran dengan kedua tangan serta mencatat nama konsumen, Barista mempersilakan pelanggan menunggu di sitting area dan menginformasikan bahwa namanya akan dipanggil."
+          },
+          {
+            key: "B",
+            text: "“Uangnya Rp50.000 saya terima ya Kak, ini kembalian Rp25.000 beserta struknya. Silakan berdiri menunggu di depan meja kasir ini saja ya.”",
+            correct: false,
+            reactionMood: "confused",
+            reactionSpeech: "“Oh nunggu berdiri di depan kasir sini saja ya Kak? Nggak menghalangi antrean pelanggan di belakang nih? Saya duduk di tempat duduk sana aja deh (sitting area).”",
+            analysis: "Perlu perbaikan. Setelah pembayaran selesai, konsumen diarahkan untuk menunggu dengan nyaman di sitting area agar area kasir tetap tertib."
+          },
+          {
+            key: "C",
+            text: "“Baik Kak, pembayaran Rp50.000 sudah saya input ke kasir. Ini kembalian Rp25.000-nya, nanti kalau sudah jadi langsung saya taruh di meja ya.”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“Baik Kak... saya duduk dan tunggu di area tempat duduk (sitting area) sebelah sana dulu ya sambil nunggu kopinya jadi.”",
+            analysis: "Perlu perbaikan. Barista perlu mengarahkan konsumen secara aktif untuk menunggu terlebih dahulu di sitting area setelah pembayaran."
+          }
+        ]
+      },
+      {
+        id: 7,
+        charType: "jansen",
+        customerName: "Kak Jansen",
+        initialMood: "neutral",
+        topic: "SCENE 7 • PELAYANAN AKHIR & PENYAJIAN",
+        bloom: "Level C-3 • Aplikasi",
+        speech: "“(Menunggu dengan nyaman di sitting area sambil mengecek ponsel, menanti panggilannya dari counter).”",
+        context: "Iced Palm Sugar Latte (Normal) selesai dalam 3 menit dan cup sudah ter-seal rapi. Bagaimana kalimat pelayanan akhir Anda untuk memanggil Kak Jansen?",
+        options: [
+          {
+            key: "A",
+            text: "“Atas nama Kak Jansen, pesanannya satu Iced Palm Sugar Latte normal sudah siap ya Kak. Untuk sedotannya di sebelah sini. Terima kasih!”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Wah cepat banget jadinya! Makasih banyak ya Kak pelayanannya ramah dan jelas banget, pasti balik lagi ke sini.”",
+            analysis: "Tepat! Anda memanggil nama konsumen, menyebutkan kembali pesanannya, mengarahkan pengambilan condiment sedotan, dan mengucapkan terima kasih."
+          },
+          {
+            key: "B",
+            text: "“Permisi Kak, pesanannya sudah jadi ya, silakan diambil di meja counter dan ambil sendiri gula cair serta sedotan di rak sebelah kanan.”",
+            correct: false,
+            reactionMood: "confused",
+            reactionSpeech: "“Oh pesanan saya ya Kak... sebentar, di rak sebelah kanan cuma ada sedotan ya, memang nggak ada gula cair?”",
+            analysis: "Perlu perbaikan. Barista wajib memanggil nama konsumen, menyebutkan kembali nama pesanannya, dan mengarahkan hanya ke condiment sedotan."
+          },
+          {
+            key: "C",
+            text: "“Atas nama Kak Jansen, minumannya sudah selesai ya Kak. Silakan langsung dibawa hati-hati karena cup es kopinya belum saya tutup seal.”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Loh kok es kopi saya belum di-seal cup-nya Kak? Nanti tumpah di jalan pas saya bawa ke kantor dong.”",
+            analysis: "Perlu perbaikan. Selain wajib me-seal cup cold, Barista juga perlu menyebutkan kembali nama pesanan dan mengarahkan pengambilan sedotan."
+          }
+        ]
+      },
+      {
+        id: 8,
+        charType: "alia",
+        customerName: "Kak Alia",
+        initialMood: "annoyed",
+        topic: "SCENE 8 • STUDI KASUS: KOMPLAIN RASA MINUMAN",
+        bloom: "Level C-4 • Analisis",
+        speech: "“Mbak/Mas, ini kok minuman saya manis banget ya? Padahal tadi di kasir saya sudah pesan less sugar lho!”",
+        context: "Studi Kasus: Kak Alia kembali ke meja kasir dengan wajah kesal membawa cup minumannya. Analisis respon terbaik untuk menangani komplain ini.",
+        options: [
+          {
+            key: "A",
+            text: "“Mohon maaf Kak, untuk takaran gulanya sudah saya kurangi, sesuai permintaan Kakak.”",
+            correct: false,
+            reactionMood: "annoyed",
+            reactionSpeech: "“Tapi ini masih manis banget lho Kak. Masa nggak dicek dulu?”",
+            analysis: "Perlu perbaikan. Meski sudah meminta maaf, Barista tetap bertahan pada pendapatnya tanpa mengecek cup atau menawarkan perbaikan."
+          },
+          {
+            key: "B",
+            text: "“Mohon maaf sekali Kak Alia atas ketidaknyamanannya, boleh saya cek label cup-nya? Benar less sugar ya, saya buatkan ulang yang baru ya.”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Terima kasih banyak ya Kak sudah sigap dicek dan langsung dibuatkan ulang. Saya tunggu sebentar di sitting area ya.”",
+            analysis: "Tepat! Anda menerapkan alur Handling Konsumen secara utuh: Sabar, Minta Maaf, Cek Cup, Empati, Itikad Baik, dan Perbaikan (ganti baru)."
+          },
+          {
+            key: "C",
+            text: "“Wah maaf ya Kak kalau terasa kemanisan, nanti di pembelian berikutnya saya bantu kasih catatan khusus supaya tidak terulang lagi ya.”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Terus minuman saya yang sekarang gimana dong Kak? Masa saya harus beli lagi besok baru dibenerin?”",
+            analysis: "Perlu perbaikan. Menunda solusi ke pembelian berikutnya tidak memenuhi prinsip 'Melakukan Perbaikan' atas pesanan saat ini."
+          }
+        ]
+      },
+      {
+        id: 9,
+        charType: "arip",
+        customerName: "Kak Arip",
+        initialMood: "confused",
+        topic: "SCENE 9 • STUDI KASUS: PENOLAKAN HALUS",
+        bloom: "Level C-4 • Analisis",
+        speech: "“Loh, ternyata cuma segini ya isi Hot Doppio-nya? Bisa minta tambah air panas biar penuh cup-nya Kak? Kan cuma air saja.”",
+        context: "Studi Kasus: Kak Arip memesan Hot Doppio (60 ml) dan meminta tambahan air panas hingga penuh. Bagaimana respon Penolakan Halus Anda?",
+        options: [
+          {
+            key: "A",
+            text: "“Mohon maaf Kak, hal tersebut tidak bisa dilakukan karena secara takaran sudah demikian ketentuannya. Kalau mau penuh, sebenarnya Kakak bisa pesan Americano dari awal.”",
+            correct: false,
+            reactionMood: "annoyed",
+            reactionSpeech: "“Ya saya kan baru pertama kali pesan ini Kak, jadi kesannya saya yang salah pilih.”",
+            analysis: "Perlu perbaikan. Permintaan maaf sudah baik, tetapi kalimat 'bisa pesan Americano dari awal' terkesan menyalahkan pilihan konsumen."
+          },
+          {
+            key: "B",
+            text: "“Baik Kak Arip, kalau dirasa terlalu sedikit, saya tambahkan air panas lagi ya Kak agar isinya bertambah sesuai keinginan Kakak.”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Oh oke deh Kak makasih... tapi kok rasanya jadi encer banget ya kayak bukan espresso?”",
+            analysis: "Perlu perbaikan. Menambahkan air panas ke dalam Hot Doppio merusak karakter dan standar takaran produk Doppio (60 ml)."
+          },
+          {
+            key: "C",
+            text: "“Mohon maaf ya Kak Arip, untuk Hot Doppio tidak bisa ditambah air panas karena volume 60 ml memang sudah standar kualitas produk kami.”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Oh gitu ya Kak, saya baru tau kalo emang Doppio tuh takarannya segitu.... Ya sudah deh kalau begitu, makasih penjelasannya ya Kak!”",
+            analysis: "Tepat! Anda menerapkan teknik Penolakan Halus: menolak dengan sopan dan empatik sambil menjelaskan alasan standar kualitas produk."
+          }
+        ]
+      },
+      {
+        id: 10,
+        charType: "isac",
+        customerName: "Mr. Isac",
+        initialMood: "talking",
+        topic: "SCENE 10 • STUDI KASUS: BASIC ENGLISH",
+        bloom: "Level C-3 • Aplikasi",
+        speech: "“Hello, good morning! I would like to order an iced coffee. Which menu is the favorite here?”",
+        context: "Studi Kasus: Mr. Isac, pelanggan mancanegara, menanyakan rekomendasi es kopi favorit. Bagaimana respon Anda?",
+        options: [
+          {
+            key: "A",
+            text: "“Good morning Sir! We have Palm Sugar Latte, and if you like coffee with jelly, we also have Cappuccino with Coffee Jelly as favorite.”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Oh, Palm Sugar Latte sounds great! I will take one Iced Palm Sugar Latte with normal sugar, please.”",
+            analysis: "Tepat! Anda mengaplikasikan skrip Basic English dengan ramah dan akurat untuk merekomendasikan menu best seller."
+          },
+          {
+            key: "B",
+            text: "“Hello Sir, sorry my English is limited, you can see the thumb icon on the menu board above and just point which coffee you want.”",
+            correct: false,
+            reactionMood: "confused",
+            reactionSpeech: "“Hmm okay... I am not sure what each picture tastes like, maybe I will just pick randomly then.”",
+            analysis: "Perlu perbaikan. Barista dibekali Basic English dasar agar mampu membantu pelanggan berbahasa asing memilih menu dengan percaya diri."
+          },
+          {
+            key: "C",
+            text: "“Hi Sir, all iced coffee in our store is very good and fresh. Just tell me if you want strong or sweet coffee, then pay at cashier.”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“I asked which one is your favorite menu, could you recommend one specific drink for me?”",
+            analysis: "Perlu perbaikan. Pelanggan menanyakan menu favorit spesifik, sehingga Barista perlu menyebutkan langsung rekomendasi menu unggulan."
+          }
+        ]
+      },
+      {
+        id: 11,
+        charType: "raka",
+        customerName: "Kak Raka",
+        initialMood: "confused",
+        topic: "SCENE 11 • STUDI KASUS: SUBSTITUSI OAT MILK",
+        bloom: "Level C-3 • Aplikasi",
+        speech: "“Kak, saya mau pesan Iced Latte, tapi saya nggak bisa minum susu sapi biasa. Susunya bisa diganti nggak ya?”",
+        context: "Studi Kasus: Kak Raka tidak mengonsumsi susu sapi biasa dan ingin memesan Iced Latte. Bagaimana penawaran solusi yang tepat?",
+        options: [
+          {
+            key: "A",
+            text: "“Kalau tidak bisa minum susu sapi sebaiknya pesan Americano saja Kak, karena semua menu Latte di sini memang pakai fresh milk.”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Yah, padahal saya lagi pengen banget minum kopi susu lho Kak, kirain ada opsi pengganti susunya.”",
+            analysis: "Perlu perbaikan. Point Coffee menyediakan opsi substitusi penggantian susu sapi ke Oat Milk untuk membantu kebutuhan konsumen."
+          },
+          {
+            key: "B",
+            text: "“Bisa banget Kak Raka! Untuk Iced Latte-nya susunya bisa kita ganti pakai Oat Milk Kak, ada tambahan biaya Rp4.000 saja. Mau dicoba?”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Wah asyik bisa ganti Oat Milk dan cuma nambah Rp4.000! Boleh Kak, langsung diproses saja satu Iced Latte pakai Oat Milk ya.”",
+            analysis: "Tepat! Anda menawarkan solusi substitusi penggantian susu sapi ke Oat Milk dengan ramah beserta informasi tambahan biaya Rp4.000."
+          },
+          {
+            key: "C",
+            text: "“Tenang saja Kak, langsung saya buatkan Iced Latte dengan susu pengganti sekarang ya tanpa repot, nanti harganya lihat di struk saja.”",
+            correct: false,
+            reactionMood: "confused",
+            reactionSpeech: "“Loh, diganti pakai susu apa Kak dan nambah biayanya berapa? Tolong diinfokan dulu sebelum dicetak struknya ya.”",
+            analysis: "Perlu perbaikan. Jenis substitusi (Oat Milk) dan nominal tambahan biaya (Rp4.000) wajib dikonfirmasi sebelum transaksi diproses."
+          }
+        ]
+      },
+      {
+        id: 12,
+        charType: "cintaka",
+        customerName: "Kak Cintaka",
+        initialMood: "tired",
+        topic: "SCENE 12 • STUDI KASUS: SERVE PERSONALLY (HEART)",
+        bloom: "Level C-4 • Analisis",
+        speech: "“Malam Kak, pesan 1 Hot Palm Sugar Latte ya... hari ini capek banget baru kelar lembur panjang di kantor.”",
+        context: "Studi Kasus: Menjelang akhir shift, Kak Cintaka datang tampak sangat lelah setelah lembur. Analisis tindakan terbaik untuk menciptakan momen WOW.",
+        options: [
+          {
+            key: "A",
+            text: "“Baik Kak Cintaka, 1 Hot Palm Sugar Latte ya. Saya proses cepat supaya Kakak bisa langsung pulang istirahat di rumah, ditunggu ya.”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“Iya Kak, makasih ya... (mengambil minuman dengan ekspresi datar lalu langsung berjalan keluar).”",
+            analysis: "Perlu perbaikan. Pelayanan cepat sesuai prosedur saja hanya membawa pelanggan ke level 'OK', belum menyentuh sisi personal (Heart)."
+          },
+          {
+            key: "B",
+            text: "“Wah lembur terus ya Kak? Makanya jangan terlalu sering lembur Kak nanti capek sendiri. Pesanannya sudah dicatat, ditunggu ya.”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Namanya juga tuntutan kerjaan Kak... (tersenyum kecut dan menunggu di sudut counter).”",
+            analysis: "Perlu perbaikan. Komentar yang terkesan menggurui membuat pelanggan kurang nyaman. Gunakan empati dan kalimat positif."
+          },
+          {
+            key: "C",
+            text: "“Semangat ya Kak Cintaka lemburnya! Ini Hot Palm Sugar Latte-nya ya Kak.” (menulis pesan ‘Keep Fighting :)’ di cup & tersenyum hangat)",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Wah ada tulisan ‘Keep Fighting’-nya di cup! Makasih banyak ya Kak, langsung semangat lagi nih rasanya!”",
+            analysis: "Tepat! Anda menerapkan Serve Your Customer Personally dengan empati tulus, Keep Smiling (5S), dan pesan positif sehingga menciptakan pengalaman 'WOW'."
+          }
+        ]
+      },
+      {
+        id: 13,
+        charType: "zagoto",
+        customerName: "Kak Zagoto",
+        initialMood: "talking",
+        topic: "SCENE 13 • STUDI KASUS: SERVE PERSONALLY (TAKE AWAY)",
+        bloom: "Level C-4 • Analisis",
+        speech: "“Sore Kak, saya pesan 1 Iced Palm Sugar Latte sama 1 Iced Matcha ya... (sambil menenteng tas kerja dan kantong belanjaan).”",
+        context: "Studi Kasus: Kak Zagoto memesan 2 minuman sekaligus dengan tangan penuh membawa tas kerja dan belanjaan Indomaret. Analisis pelayanan personal (Heart) terbaik.",
+        options: [
+          {
+            key: "A",
+            text: "“Baik Kak Zagoto, 1 Iced Palm Sugar Latte dan 1 Iced Matcha sudah siap ya. Ini sedotannya di sebelah sini, silakan langsung dibawa ya Kak.”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“Iya Kak, makasih... (kesulitan memegang dua cup sekaligus sambil menenteng kantong belanjaan).”",
+            analysis: "Perlu perbaikan. Menyerahkan dua minuman begitu saja tanpa memperhatikan barang bawaan pelanggan hanya menghasilkan level kepuasan 'OK'."
+          },
+          {
+            key: "B",
+            text: "“Bawaan Kak Zagoto cukup banyak nih. Mau sekalian tambah tas ramah lingkungan supaya minumannya lebih mudah dibawa? Ada biaya tambahannya ya Kak.”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Boleh banget Kak, nggak apa-apa ada tambahan biaya. Kebantu banget soalnya tangan saya lagi penuh.”",
+            analysis: "Tepat! Anda peka terhadap barang bawaan pelanggan, menawarkan solusi praktis, dan jujur soal biaya tambahannya."
+          },
+          {
+            key: "C",
+            text: "“Wah belanjaannya cukup banyak ya Kak Zagoto, ini minumannya sudah jadi. Boleh saya bantu antarkan ke kendaraan Kakak biar lebih nyaman ya?”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“Makasih Kak, tapi nanti antrean di kasir gimana? Kalau ada tas buat minumannya, saya bisa bawa sendiri kok.”",
+            analysis: "Perlu perbaikan. Niatnya baik, tetapi meninggalkan area kasir dapat mengganggu antrean. Cukup sediakan tas atau cup carrier agar mudah dibawa."
+          }
+        ]
+      },
+      {
+        id: 14,
+        charType: "halim",
+        customerName: "Kak Halim",
+        initialMood: "annoyed",
+        topic: "SCENE 14 • STUDI KASUS: KONTROL EMOSI PEAK HOUR",
+        bloom: "Level C-4 • Analisis",
+        speech: "“Mas/Mbak, pesanan Iced Palm Sugar Latte saya kok lama banget sih? Ini saya sudah nunggu dari tadi lho, bisa dipercepat nggak?”",
+        context: "Studi Kasus: Saat jam ramai (peak hour), Kak Halim menghampiri kasir dengan nada kesal menanyakan pesanannya. Analisis respon terbaik Barista.",
+        options: [
+          {
+            key: "A",
+            text: "“Mohon bersabar ya Kak Halim, ini antrean memang lagi ramai banget dan pesanan Kakak baru masuk dua menit lalu di sistem kasir kami.”",
+            correct: false,
+            reactionMood: "annoyed",
+            reactionSpeech: "“Ya tetap saja kalau ramai harusnya kerjanya lebih cepat dong Kak, saya juga punya urusan lain habis ini.”",
+            analysis: "Perlu perbaikan. Membela diri dengan alasan antrean ramai memicu perdebatan dan membuat pelanggan semakin tidak sabar."
+          },
+          {
+            key: "B",
+            text: "“Kalau mau cepat jangan pesan pas jam istirahat siang Kak, soalnya semua pelanggan juga lagi antre panjang di depan meja kasir.”",
+            correct: false,
+            reactionMood: "annoyed",
+            reactionSpeech: "“Loh kok jawabannya gitu sih Kak? Saya kan pelanggan, wajar dong kalau menanyakan pesanan saya sudah sampai mana!”",
+            analysis: "Perlu perbaikan. Gagal mengontrol emosi (Control Emotion) dengan menyalahkan waktu kedatangan pelanggan menjatuhkan kepuasan ke level 'BOO'."
+          },
+          {
+            key: "C",
+            text: "“Mohon maaf sudah menunggu ya Kak Halim, pesanan Iced Palm Sugar Latte Kakak sedang dibuat dan sebentar lagi siap. Mohon ditunggu ya.”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Oh sedang dibuat ya Kak, baik terima kasih sudah langsung dicek dan diinfokan dengan ramah. Saya tunggu di sitting area ya.”",
+            analysis: "Tepat! Anda menerapkan Control Emotion, permintaan maaf yang tulus, serta kepastian progres pesanan sehingga meredakan emosi konsumen."
+          }
+        ]
+      },
+      {
+        id: 15,
+        charType: "ika",
+        customerName: "Kak Ika",
+        initialMood: "confused",
+        topic: "SCENE 15 • STUDI KASUS: REKOMENDASI PELANGGAN BARU",
+        bloom: "Level C-4 • Analisis",
+        speech: "“Kak, saya baru pertama kali beli di sini. Saya pengen banget ngopi, tapi jangan yang terlalu pahit ya, soalnya saya takut kena lambung. Enaknya apa ya?”",
+        context: "Studi Kasus: Kak Ika ingin ngopi, tetapi tidak mau yang terlalu pahit dan khawatir kena lambung. Analisis rekomendasi personal yang paling tepat.",
+        options: [
+          {
+            key: "A",
+            text: "“Selamat datang Kak Ika! Kalau tidak mau terlalu pahit, coba Biscoff Latte: kopinya hanya 1 shot, manis gurih dari Biscoff, dan banyak dipesan. Mau dicoba?”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Wah makasih rekomendasinya Kak! Kedengarannya pas banget buat pemula kayak saya, oke saya pesan satu Iced Biscoff Latte ya.”",
+            analysis: "Tepat! Anda menyambut hangat (Heart) dan merekomendasikan Biscoff Latte sesuai kekhawatiran Kak Ika (Head): kopinya hanya 1 shot, ada rasa manis dan gurih dari Biscoff, dan termasuk menu yang banyak dipesan."
+          },
+          {
+            key: "B",
+            text: "“Semua menu kopi kami pakai biji terbaik dan pilihan ya Kak, dan dijamin tidak akan membuat Kakak sakit lambung kok!”",
+            correct: false,
+            reactionMood: "confused",
+            reactionSpeech: "“Hmm, masa bisa dijamin begitu Kak? Saya jadi ragu, lambung saya kan sensitif.”",
+            analysis: "Perlu perbaikan. Barista tidak boleh menjamin kopi aman bagi lambung. Dengarkan kekhawatiran pelanggan lalu rekomendasikan pilihan yang lebih ringan."
+          },
+          {
+            key: "C",
+            text: "“Kalau takut lambungnya sakit, bisa coba menu non coffee kami saja Kak, ada cokelat, matcha, dan varian teh biar lebih aman di perut.”",
+            correct: false,
+            reactionMood: "unhappy",
+            reactionSpeech: "“Padahal saya lagi pengen banget nyobain kopi Point Coffee lho Kak, kirain ada menu kopi susu yang ringan.”",
+            analysis: "Perlu perbaikan. Kak Ika ingin mencoba menu kopi, sehingga mengalihkannya ke menu non-coffee membuat pelanggan kehilangan pengalaman mencoba kopi Point Coffee."
+          }
+        ]
+      },
+      {
+        id: 16,
+        charType: "donny",
+        customerName: "Kak Donny",
+        initialMood: "happy",
+        topic: "SCENE 16 • STUDI KASUS: APRESIASI PELANGGAN LOYAL",
+        bloom: "Level C-4 • Analisis",
+        speech: "“Pagi Kak! Seperti biasa ya, mampir dulu sebelum ngantor biar mata melek.”",
+        context: "Studi Kasus: Kak Donny adalah pelanggan rutin yang hampir tiap pagi memesan Iced Americano (Less Ice). Analisis respon personal terbaik Anda.",
+        options: [
+          {
+            key: "A",
+            text: "“Point Coffee – Always on Point. Pagi Kak, silakan disebutkan lagi nama menu serta takaran gula dan esnya biar saya input ke kasir.”",
+            correct: false,
+            reactionMood: "neutral",
+            reactionSpeech: "“Oh iya, Iced Americano less ice satu ya Kak... (tersenyum tipis karena kebiasaan pesanannya tidak diingat).”",
+            analysis: "Perlu perbaikan. Memperlakukan pelanggan loyal secara kaku seperti orang asing melewatkan kesempatan membangun kedekatan emosional (WOW)."
+          },
+          {
+            key: "B",
+            text: "“Point Coffee – Always on Point. Pagi Kak Donny! Seperti biasa satu Iced Americano less ice ya Kak? Langsung saya siapkan!”",
+            correct: true,
+            reactionMood: "happy",
+            reactionSpeech: "“Wah hafal banget pesanan saya! Mantap banget pelayanannya Kak, semangat juga ya shift paginya!”",
+            analysis: "Tepat! Mengingat nama dan pesanan favorit pelanggan rutin dengan tetap mengonfirmasinya adalah wujud nyata Serve Your Customer Personally (WOW)."
+          },
+          {
+            key: "C",
+            text: "“Pagi Kak! Langsung saya proses ya pesanan rutinnya tanpa perlu konfirmasi lagi, silakan langsung bayar dan duduk di sitting area.”",
+            correct: false,
+            reactionMood: "confused",
+            reactionSpeech: "“Eh sebentar Kak, pastikan jangan lupa less ice ya seperti biasa, takutnya kelupaan dicatat di kasir.”",
+            analysis: "Perlu perbaikan. Meskipun hafal pesanan rutin pelanggan, konfirmasi singkat tetap wajib dilakukan agar tidak terjadi kesalahan takaran."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // GAME STATE
+    // =========================================================================
+    let state = {
+      name: "",
+      nik: "",
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      history: [],
+      answeredCurrent: false,
+      audioEnabled: true
+    };
+
+    // =========================================================================
+    // WEB AUDIO API (CHEERFUL SUNNY SERVICE GROOVE BGM + SFX)
+    // =========================================================================
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", gainVal = 0.06, delay = 0) {
+      if (!state.audioEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    }
+
+    const cheerfulPattern = [
+      { bass: 130.81, notes: [523.25, 659.25, 783.99, 659.25] },
+      { bass: 196.00, notes: [587.33, 783.99, 880.00, 783.99] },
+      { bass: 174.61, notes: [523.25, 698.46, 880.00, 698.46] },
+      { bass: 196.00, notes: [659.25, 783.99, 987.77, 783.99] }
+    ];
+
+    function startBgm() {
+      stopBgm();
+      if (!state.audioEnabled) return;
+      initAudio();
+      bgmStep = 0;
+      const playBar = () => {
+        if (!state.audioEnabled) return;
+        const bar = cheerfulPattern[bgmStep % cheerfulPattern.length];
+        playTone(bar.bass, 0.24, "triangle", 0.036, 0.00);
+        playTone(bar.bass * 1.5, 0.20, "triangle", 0.026, 0.56);
+        bar.notes.forEach((freq, idx) => {
+          playTone(freq, 0.18, "sine", 0.030, idx * 0.28);
+        });
+        bgmStep++;
+      };
+      playBar();
+      bgmTimer = setInterval(playBar, 1120);
+    }
+
+    function stopBgm() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    function toggleAudio() {
+      state.audioEnabled = !state.audioEnabled;
+      const icon = document.getElementById("audioIcon");
+      const text = document.getElementById("audioText");
+      if (state.audioEnabled) {
+        icon.textContent = "🔊";
+        text.textContent = "BGM Ceria Aktif";
+        startBgm();
+      } else {
+        icon.textContent = "🔇";
+        text.textContent = "BGM Mute";
+        stopBgm();
+      }
+    }
+
+    function sfxRespond() {
+      playTone(523.25, 0.14, "sine", 0.07, 0);
+      playTone(659.25, 0.18, "sine", 0.07, 0.10);
+    }
+
+    function sfxArrive() {
+      playTone(587.33, 0.12, "triangle", 0.06, 0);
+      playTone(880.00, 0.18, "triangle", 0.06, 0.09);
+    }
+
+    function sfxClick() {
+      playTone(587.33, 0.07, "sine", 0.05, 0);
+    }
+
+    function sfxComplete() {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+        playTone(f, 0.3, "triangle", 0.09, i * 0.11);
+      });
+    }
+
+    // =========================================================================
+    // GATEWAY & SIMULATION FLOW
+    // =========================================================================
+    function sanitizeNameInput(el) {
+      // Hanya izinkan huruf (A-Z, a-z) dan spasi
+      const cleaned = el.value.replace(/[^A-Za-z\s]/g, "").replace(/\s{2,}/g, " ");
+      if (el.value !== cleaned) {
+        el.value = cleaned;
+      }
+      const trimmed = cleaned.trim();
+      const hint = document.getElementById("nameHint");
+      if (trimmed.length >= 2) {
+        hint.textContent = "✓ Nama valid";
+        hint.style.color = "#1e8449";
+      } else {
+        hint.textContent = "* Hanya dapat diisi huruf (A–Z) dan spasi";
+        hint.style.color = "var(--pc-muted)";
+      }
+      checkClearGatewayError();
+    }
+
+    function sanitizeNikInput(el) {
+      // Hanya izinkan angka (0-9)
+      const cleaned = el.value.replace(/\D/g, "");
+      if (el.value !== cleaned) {
+        el.value = cleaned;
+      }
+      const hint = document.getElementById("nikHint");
+      if (cleaned.length >= 10) {
+        hint.textContent = "✓ NIK valid";
+        hint.style.color = "#1e8449";
+      } else {
+        hint.textContent = `* Hanya angka, minimal 10 digit (${cleaned.length}/10)`;
+        hint.style.color = cleaned.length > 0 ? "#c0392b" : "var(--pc-muted)";
+      }
+      checkClearGatewayError();
+    }
+
+    function checkClearGatewayError() {
+      const nameVal = document.getElementById("playerName").value.trim();
+      const nikVal = document.getElementById("playerNik").value.trim();
+      if (nameVal.replace(/\s+/g, "").length >= 2 && nikVal.length >= 10) {
+        document.getElementById("gatewayError").style.display = "none";
+      }
+    }
+
+    function validateIdentityInputs() {
+      const nameInput = document.getElementById("playerName");
+      const nikInput = document.getElementById("playerNik");
+      sanitizeNameInput(nameInput);
+      sanitizeNikInput(nikInput);
+
+      const nameVal = nameInput.value.trim();
+      const nikVal = nikInput.value.trim();
+      const errEl = document.getElementById("gatewayError");
+
+      if (!nameVal || !/^[A-Za-z]+(?:\s+[A-Za-z]+)*$/.test(nameVal) || nameVal.replace(/\s+/g, "").length < 2) {
+        errEl.textContent = "⚠️ Nama Lengkap Barista wajib diisi dan hanya boleh menggunakan huruf (minimal 2 huruf).";
+        errEl.style.display = "block";
+        nameInput.focus();
+        return null;
+      }
+
+      if (!nikVal || !/^\d+$/.test(nikVal) || nikVal.length < 10) {
+        errEl.textContent = `⚠️ NIK Karyawan wajib diisi hanya dengan angka dan minimal 10 digit (saat ini: ${nikVal.length} angka).`;
+        errEl.style.display = "block";
+        nikInput.focus();
+        return null;
+      }
+
+      errEl.style.display = "none";
+      return { nameVal, nikVal };
+    }
+
+    function validateAndShowBriefing() {
+      const valid = validateIdentityInputs();
+      if (!valid) {
+        sfxClick();
+        return;
+      }
+
+      state.name = valid.nameVal;
+      state.nik = valid.nikVal;
+      sfxClick();
+      document.getElementById("briefingPanel").classList.remove("hidden");
+      document.getElementById("openBriefingBtn").classList.add("hidden");
+    }
+
+    function startGame() {
+      const valid = validateIdentityInputs();
+      if (!valid) {
+        sfxClick();
+        return;
+      }
+
+      state.name = valid.nameVal;
+      state.nik = valid.nikVal;
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.history = [];
+      state.answeredCurrent = false;
+
+      initAudio();
+      startBgm();
+
+      document.getElementById("gatewayScreen").classList.add("hidden");
+      document.getElementById("debriefScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+
+      document.getElementById("hudPlayerInfo").textContent = `${state.name} (${state.nik})`;
+      updateBadges();
+      renderScenario();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateHud() {
+      const answeredCount = state.history.length;
+      const pctProgress = Math.round((answeredCount / scenarios.length) * 100);
+
+      document.getElementById("hudQueueLabel").textContent = `Scene ${Math.min(state.currentIndex + 1, scenarios.length)} / ${scenarios.length}`;
+      document.getElementById("progressLabel").textContent = `Progress Shift: ${answeredCount} dari ${scenarios.length} interaksi selesai`;
+      document.getElementById("progressPercent").textContent = `${pctProgress}%`;
+      document.getElementById("progressFill").style.width = `${pctProgress}%`;
+    }
+
+    function updateBadges() {
+      const answered = state.history.length;
+      document.getElementById("badge1").classList.toggle("unlocked", answered >= 7);
+      document.getElementById("badge2").classList.toggle("unlocked", answered >= 12);
+      document.getElementById("badge3").classList.toggle("unlocked", answered === scenarios.length);
+    }
+
+    function renderScenario() {
+      const c = scenarios[state.currentIndex];
+      state.answeredCurrent = false;
+      updateHud();
+      const isNew = state.currentIndex === 0 || scenarios[state.currentIndex - 1].charType !== c.charType;
+      if (isNew) sfxArrive();
+
+      document.getElementById("stageTopic").textContent = c.topic;
+      document.getElementById("stageBloom").textContent = c.bloom;
+      document.getElementById("speechCustomerName").textContent = c.customerName;
+      document.getElementById("speechMoodBadge").textContent = "💬 Di Depan Kasir";
+      document.getElementById("speechBubbleText").textContent = c.speech;
+      document.getElementById("caseContextText").textContent = c.context;
+
+      const slot = document.getElementById("customerSvgSlot");
+      slot.innerHTML = getCustomerSvg(c.charType, c.initialMood || "talking");
+      document.getElementById("booth").classList.remove("serve", "happy", "meh-on");
+      slot.classList.remove("arrive");
+      if (isNew) { void slot.offsetWidth; slot.classList.add("arrive"); }
+
+      const baristaSlot = document.getElementById("baristaSvgSlot");
+      if (baristaSlot) {
+        baristaSlot.innerHTML = getBaristaSvg();
+      }
+
+      const chairEl = document.getElementById("storeChairStatus");
+      const queueEl = document.getElementById("storeQueueStatus");
+      const busyScenes = [1, 5, 6, 8, 13, 14];
+      if (busyScenes.includes(c.id)) {
+        chairEl.textContent = "🪑 Sitting Area: Padat (Cek Kebutuhan Tambah Kursi)";
+        chairEl.classList.add("alert-busy");
+        queueEl.textContent = "👥 Antrian Kasir: Ramai / Peak Hour";
+        queueEl.classList.add("alert-busy");
+      } else {
+        chairEl.textContent = "🪑 Sitting Area: Tersedia Kursi Kosong";
+        chairEl.classList.remove("alert-busy");
+        queueEl.textContent = "👥 Antrian Kasir: Normal & Tertib";
+        queueEl.classList.remove("alert-busy");
+      }
+
+      const reactBanner = document.getElementById("reactionBanner");
+      reactBanner.style.display = "none";
+
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = state.currentIndex === scenarios.length - 1
+        ? "🏁 Tutup Shift & Lihat Kesimpulan Pelayanan"
+        : "Lanjutkan Percakapan ➡️";
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      c.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <span class="option-key">${opt.key}</span>
+          <span>${opt.text}</span>
+        `;
+        btn.onclick = () => selectResponse(idx);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectResponse(selectedIndex) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      sfxRespond();
+
+      const c = scenarios[state.currentIndex];
+      const chosen = c.options[selectedIndex];
+      const correctOpt = c.options.find(o => o.correct);
+
+      const buttons = document.querySelectorAll("#optionsContainer .option-btn");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === selectedIndex) {
+          btn.classList.add("selected-neutral");
+        }
+      });
+
+      if (chosen.correct) {
+        state.score += 100;
+        state.correctCount += 1;
+      }
+
+      state.history.push({
+        id: c.id,
+        customerName: c.customerName,
+        topic: c.topic,
+        bloom: c.bloom,
+        isCorrect: chosen.correct,
+        chosenText: chosen.text,
+        correctText: correctOpt.text,
+        analysis: chosen.analysis
+      });
+
+      document.getElementById("customerSvgSlot").innerHTML = getCustomerSvg(c.charType, chosen.reactionMood);
+      const booth = document.getElementById("booth");
+      const next = scenarios[state.currentIndex + 1];
+      booth.classList.toggle("serve", !next || next.charType !== c.charType);
+      booth.classList.add(chosen.reactionMood === "happy" ? "happy" : "meh-on");
+      document.getElementById("mehIcon").textContent = { confused: "🤔", annoyed: "💢", unhappy: "😕", tired: "💤" }[chosen.reactionMood] || "💭";
+      document.getElementById("speechMoodBadge").textContent = "🗣️ Reaksi Konsumen";
+      document.getElementById("speechBubbleText").textContent = chosen.reactionSpeech;
+
+      const reactBanner = document.getElementById("reactionBanner");
+      reactBanner.style.display = "block";
+      reactBanner.innerHTML = `<strong>Respon Anda telah disampaikan kepada ${c.customerName}.</strong> Lihat ekspresi dan reaksi konsumen di atas, lalu lanjutkan interaksi shift Anda.`;
+
+      updateHud();
+      updateBadges();
+      document.getElementById("nextBtn").classList.remove("hidden");
+    }
+
+    function nextStep() {
+      sfxClick();
+      if (state.currentIndex < scenarios.length - 1) {
+        state.currentIndex += 1;
+        renderScenario();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showDebrief();
+      }
+    }
+
+    function getSatisfactionLevel(score, total) {
+      const pct = (score / (total * 100)) * 100;
+      if (pct >= 90) return "WOW";
+      if (pct >= 80) return "AHA";
+      if (pct >= 60) return "OK";
+      if (pct >= 40) return "ARGH";
+      return "BOO";
+    }
+
+    function showDebrief() {
+      sfxComplete();
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("debriefScreen").classList.remove("hidden");
+
+      const maxScore = scenarios.length * 100;
+      const pct = Math.max(0, Math.round((state.score / maxScore) * 100));
+      const finalLevel = getSatisfactionLevel(state.score, scenarios.length);
+      const passed = pct >= 80;
+
+      document.getElementById("debriefLevelPill").textContent = `LEVEL KEPUASAN PELANGGAN: ${finalLevel}`;
+      document.getElementById("debriefPlayerHeader").textContent = `${state.name} • NIK: ${state.nik}`;
+      document.getElementById("debriefScoreBig").textContent = `${state.score} Poin (${pct}%)`;
+      document.getElementById("debriefStatsText").textContent = `Respon Sesuai Standar SOP: ${state.correctCount} dari ${scenarios.length} interaksi`;
+
+      const reinfBox = document.getElementById("reinforcementBox");
+      if (passed) {
+        reinfBox.className = "reinforcement-box reinforcement-pass";
+        reinfBox.innerHTML = `
+          <strong>🎉 Luar Biasa, ${state.name}! Target Kepuasan Pelanggan Tercapai (${finalLevel})!</strong><br>
+          Anda berhasil membangun percakapan yang hangat, natural, dan sesuai urutan pelayanan Point Coffee (<em>Serve With Heart</em>) dari awal hingga akhir shift!
+        `;
+      } else {
+        reinfBox.className = "reinforcement-box reinforcement-retry";
+        reinfBox.innerHTML = `
+          <strong>💪 Tetap Semangat, ${state.name}! Terus Asah Komunikasi Pelayanan Anda!</strong><br>
+          Skor shift Anda saat ini <strong>${state.score} poin (${pct}%)</strong> dan belum mencapai target kelulusan <strong>80% (Level AHA / WOW)</strong>. Pelajari kesimpulan urutan pelayanan serta pembahasan tiap percakapan di bawah ini, lalu coba ulangi simulasi!
+        `;
+      }
+
+      document.getElementById("debriefBadgesContainer").innerHTML = document.querySelector(".badges-row").innerHTML;
+
+      const reviewCont = document.getElementById("reviewContainer");
+      reviewCont.innerHTML = "";
+      state.history.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `
+          <div class="review-status" style="color:${item.isCorrect ? '#1e8449' : '#c0392b'};">
+            ${item.isCorrect ? '✅ RESPON TEPAT (+100)' : '❌ PERLU PERBAIKAN (+0)'} • Scene ${item.id} (${item.customerName})
+          </div>
+          <div><strong>Ucapan Anda:</strong> ${item.chosenText}</div>
+          ${!item.isCorrect ? `<div style="margin-top:5px; color:#145a32;"><strong>Respon Sesuai SOP:</strong> ${item.correctText}</div>` : ''}
+          <div style="margin-top:5px; color:var(--pc-muted);"><em>Catatan SOP:</em> ${item.analysis}</div>
+        `;
+        reviewCont.appendChild(div);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function restartGame() {
+      sfxClick();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.history = [];
+      state.answeredCurrent = false;
+
+      document.getElementById("debriefScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      updateBadges();
+      renderScenario();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
